@@ -46,12 +46,14 @@ module PlaywrightSecureMcp
       op_items(output).select { |op| op.category == LOGIN_CATEGORY }.map { |op| full(op) }
     end
 
-    # Fetches the item's current one-time password live. The code is a
+    # Fetches the current one-time password of the given OTP field live, so an
+    # item with several OTP fields types the selected one. The code is a
     # short-lived secret: it is never cached for reuse and never placed on a
     # command line (op prints it to stdout).
-    def one_time_password(key : ItemKey) : String
-      code = run(["item", "get", key.item_id, "--otp"], vault: key.vault_id).strip
-      raise Error.new("op returned no one-time password for #{key.item_id}") if code.empty?
+    def one_time_password(key : ItemKey, field_id : String) : String
+      reference = "op://#{key.vault_id}/#{key.item_id}/#{field_id}?attribute=otp"
+      code = run(["read", reference], vault: nil).strip
+      raise Error.new("op returned no one-time password for #{key.item_id}/#{field_id}") if code.empty?
       code
     end
 

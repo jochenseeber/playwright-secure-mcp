@@ -221,12 +221,27 @@ Spectator.describe PlaywrightSecureMcp::Proxy do
     w[:driver].write(JSON.parse(call))
     response = w[:driver].read || raise("no response")
 
-    # The upstream receives the live code from `op item get --otp`, and the
+    # The upstream receives the live code from `op read ...?attribute=otp`, and the
     # echoed value is redacted because the code was registered as an
     # expiring secret while being typed.
     expect(fake.received_browser_type_text).to eq("135790")
     expect(response["result"]["isError"].as_bool).to be_false
     expect(response["result"]["content"].as_a.first["text"].as_s).to eq("typed «REDACTED»")
+    w[:client_in_w].close
+  end
+
+  it "types the one-time password of the selected OTP field when the item has several" do
+    w = wired
+    fake = FakeUpstream.new(w[:fake_transport])
+    fake.serve
+    spawn { build_proxy(w[:client_side], w[:upstream_side]).run }
+
+    call = %({"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"browser_type_secret","arguments":{"element":"One-time code","ref":"e1","vault":"v1","item":"login1","field":"one-time password (Org)"}}})
+    w[:driver].write(JSON.parse(call))
+    response = w[:driver].read || raise("no response")
+
+    expect(fake.received_browser_type_text).to eq("246801")
+    expect(response["result"]["isError"].as_bool).to be_false
     w[:client_in_w].close
   end
 

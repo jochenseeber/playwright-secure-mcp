@@ -212,7 +212,7 @@ module PlaywrightSecureMcp
       field = @field_selector.select(item, @secret_type_tool.field_name(arguments))
       secret =
         if field.type == ItemLocator::OTP_TYPE
-          code = @item_locator.one_time_password(item.key)
+          code = @item_locator.one_time_password(item.key, field.id)
           @item_cache.add_expiring_secret(code)
           code
         else
