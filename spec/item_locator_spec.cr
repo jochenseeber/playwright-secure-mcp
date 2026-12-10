@@ -25,7 +25,7 @@ Spectator.describe PlaywrightSecureMcp::ItemLocator do
     items = locator.reveal(keys)
     expect(items.map(&.item_id)).to eq(["login1"]) # non-login dropped
     fields = items.first.fields
-    expect(fields.size).to eq(4)
+    expect(fields.size).to eq(5)
     pw = fields.values.find! { |field| field.purpose == "PASSWORD" }
     value = pw.value
     expect(value).not_to be_nil
@@ -77,13 +77,14 @@ Spectator.describe PlaywrightSecureMcp::ItemLocator do
     expect(items.first.fields["otp"].value).to be_nil
   end
 
-  it "fetches the current one-time password live" do
-    code = locator.one_time_password(PlaywrightSecureMcp::ItemKey.new(vault_id: "v1", item_id: "login1"))
-    expect(code).to eq("135790")
+  it "fetches the current one-time password of the given field live" do
+    key = PlaywrightSecureMcp::ItemKey.new(vault_id: "v1", item_id: "login1")
+    expect(locator.one_time_password(key, "otp")).to eq("135790")
+    expect(locator.one_time_password(key, "otp2")).to eq("246801")
   end
 
   it "raises when op has no one-time password for the item" do
-    expect { locator.one_time_password(PlaywrightSecureMcp::ItemKey.new(vault_id: "v1", item_id: "missing")) }
+    expect { locator.one_time_password(PlaywrightSecureMcp::ItemKey.new(vault_id: "v1", item_id: "missing"), "otp") }
       .to raise_error(PlaywrightSecureMcp::ItemLocator::Error)
   end
 end
